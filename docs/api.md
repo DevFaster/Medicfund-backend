@@ -9,7 +9,7 @@ Local base URL: `http://localhost:4000`. All request and response bodies use JSO
 Returns service readiness and the configured network name.
 
 ```json
-{ "ok": true, "service": "medicarebackend", "network": "testnet" }
+{ "ok": true, "service": "medicfund-backend", "network": "testnet" }
 ```
 
 ## Requests

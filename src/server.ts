@@ -14,7 +14,7 @@ app.use(helmet());
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN ?? "http://localhost:5173" }));
 app.use(express.json({ limit: "16kb" }));
 
-app.get("/health", (_req, res) => res.json({ ok: true, service: "medicarebackend", network: process.env.STELLAR_NETWORK ?? "testnet" }));
+app.get("/health", (_req, res) => res.json({ ok: true, service: "medicfund-backend", network: process.env.STELLAR_NETWORK ?? "testnet" }));
 app.get("/api/requests", (_req, res) => res.json({ requests: listRequests() }));
 app.get("/api/requests/:id", (req, res) => {
   const record = getRequest(req.params.id);
@@ -73,4 +73,4 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   console.error("Request failed", error instanceof Error ? error.message : "unknown error");
   res.status(500).json({ error: "Internal server error" });
 });
-app.listen(port, () => console.log(`MedicFund API listening on ${port} (${process.env.STELLAR_NETWORK ?? "testnet"})`));
+app.listen(port, () => console.log(`MedicFund backend listening on ${port} (${process.env.STELLAR_NETWORK ?? "testnet"})`));

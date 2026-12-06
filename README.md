@@ -18,12 +18,11 @@ The API has its own `package.json`, TypeScript configuration, and dependencies. 
 ## Architecture and trust boundaries
 
 ```text
-Browser app ── request metadata / verify hash ──> MedicFund API
-     │                                               │
-     └── wallet-signed payment ──> Stellar Testnet   ├── Horizon transaction verification
-                                                     └── Soroban RPC read-only registry calls
+Browser app -- request metadata / verify hash --> MedicFund API
+     |                                               |
+     +-- wallet-signed payment --> Stellar Testnet   +-- Horizon transaction verification
+                                                     +-- Soroban RPC read-only registry calls
 ```
-
 The backend does not sign payments and does not receive a wallet secret. It currently stores request data in process memory, so data disappears after a restart. The registry integration is read-only: request creation and receipt recording do not write to the contract. A registry receipt, if later added, would be an admin attestation under the deployed contract design, not independent proof of settlement.
 
 ## Requirements
@@ -37,7 +36,7 @@ The backend does not sign payments and does not receive a wallet secret. It curr
 
 ```sh
 npm install
-Copy-Item .env.example .env
+cp .env.example .env
 npm run dev
 ```
 
@@ -63,6 +62,8 @@ FRONTEND_ORIGIN=http://localhost:5173
 | `npm run typecheck` | Type-check the API. |
 | `npm run build` | Compile TypeScript into `dist/`. |
 | `npm start` | Run the compiled API. |
+
+There is no automated API test runner configured yet. `npm run typecheck` and `npm run build` are the available local validation steps.
 
 ## HTTP API
 
