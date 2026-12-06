@@ -1,0 +1,29 @@
+import type { PaymentRequest } from "./types.js";
+
+const base = process.env.STELLAR_HORIZON_URL ?? "https://horizon-testnet.stellar.org";
+const network = process.env.STELLAR_NETWORK ?? "testnet";
+
+type HorizonTx = { hash: string; successful: boolean; memo: string | null; memo_type: string; ledger: number };
+type HorizonOperation = { type: string; to?: string; amount?: string; asset_type?: string; asset_code?: string; asset_issuer?: string };
+
+async function horizon<T>(path: string): Promise<T> {
+  const response = await fetch(`${base}${path}`, { headers: { accept: "application/json" } });
+  if (!response.ok) throw new Error(response.status === 404 ? "Transaction not found on the selected network" : `Horizon returned ${response.status}`);
+  return response.json() as Promise<T>;
+}
+
+/** Independently confirm successful settlement, memo reference, destination, asset and exact amount. */
+export async function verifyPayment(request: PaymentRequest, hash: string) {
+  if (network !== "testnet") throw new Error("This build only supports Stellar Testnet verification");
+  const tx = await horizon<HorizonTx>(`/transactions/${encodeURIComponent(hash)}`);
+  if (!tx.successful) throw new Error("Transaction did not succeed");
+  if (tx.memo_type !== "text" || tx.memo !== request.reference) throw new Error("Payment reference does not match this request");
+  const operations = await horizon<{ _embedded: { records: HorizonOperation[] } }>(`/transactions/${encodeURIComponent(hash)}/operations`);
+  const found = operations._embedded.records.some(op => {
+    if (op.type !== "payment" || op.to !== request.destination || op.amount !== request.amount) return false;
+    if (request.assetCode === "XLM") return op.asset_type === "native";
+    return op.asset_code === request.assetCode && op.asset_issuer === request.assetIssuer;
+  });
+  if (!found) throw new Error("No payment operation matches the request destination, asset and amount");
+  return { hash: tx.hash, ledger: tx.ledger, network: "testnet" as const, verifiedAt: new Date().toISOString() };
+}
