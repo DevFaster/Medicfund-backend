@@ -13,7 +13,7 @@ This repository contains the standalone TypeScript and Express API for MedicFund
 - Read `get_request` and `get_receipt` from the deployed Soroban registry using unsigned RPC simulations.
 - Apply basic Express security headers, CORS origin restriction, request body limits, and input validation.
 
-The API has its own `package.json`, TypeScript configuration, and dependencies. It does not use a shared/root JavaScript package manifest. The frontend and contract live in their own repositories (`Medicarefronted` and `Medicarcontract`).
+The API has its own `package.json`, TypeScript configuration, and dependencies. It does not use a shared/root JavaScript package manifest. The frontend and contract live in their own repositories ([`Medicfund-frontend`](https://github.com/DevFaster/Medicfund-frontend) and [`Medicfund-contract`](https://github.com/DevFaster/Medicfund-contract)).
 
 ## Architecture and trust boundaries
 
@@ -91,8 +91,8 @@ All request and payment endpoints use JSON. See [API reference](docs/api.md) for
 
 - [API reference](docs/api.md)
 - [Backend implementation plan](docs/implementation-plan.md)
-- [Frontend application](https://github.com/DevFaster/Medicarefronted)
-- [Soroban contract and Testnet deployment](https://github.com/DevFaster/Medicarcontract)
+- [Frontend application](https://github.com/DevFaster/Medicfund-frontend)
+- [Soroban contract and Testnet deployment](https://github.com/DevFaster/Medicfund-contract)
 - [Contribution guide](CONTRIBUTING.md)
 
 ## License
