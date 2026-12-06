@@ -10,7 +10,7 @@
 
 ## Delivery stages
 
-1. **Foundation (current):** Express service, request validation, health endpoint, in-memory demo store, Testnet Horizon verification.
+1. **Foundation (current):** Express service, request validation, health endpoint, in-memory demo store, Testnet Horizon verification with memo, expiry, destination, asset, and amount checks.
 2. **Persistence:** database schema, migrations, request ownership/access controls, audit trail, and retention policy.
 3. **Operational hardening:** rate limiting, idempotency, structured redacted logs, monitoring, API docs, and deployment config.
 4. **Contract integration:** use Soroban registry after verifier authorization and contract security model are finalized.

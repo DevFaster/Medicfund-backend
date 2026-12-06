@@ -6,11 +6,13 @@ TypeScript API for MedicFund payment requests and independent Stellar transactio
 
 ```sh
 npm install
-Copy-Item .env.example .env
+cp .env.example .env
 npm run dev
 ```
 
 The service defaults to Stellar Testnet and listens on port 4000. Request records currently live in memory and disappear on restart. This is a development prototype, not a production service.
+
+Provider identity and the underlying medical bill are not verified by this prototype. Payers must independently confirm the provider address before signing.
 
 ## Endpoints
 
