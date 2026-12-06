@@ -4,6 +4,15 @@ This repository contains the standalone TypeScript and Express API for MedicFund
 
 > **Status: Testnet prototype.** This API is not a production payment service or healthcare record system. Provider identity and medical bills are not verified. Do not submit patient information or real payment credentials.
 
+## Live deployment
+
+- **Web app:** [medicfund.vercel.app](https://medicfund.vercel.app)
+- **Backend API:** [medicfund-backend.onrender.com](https://medicfund-backend.onrender.com)
+- **Health endpoint:** [GET /health](https://medicfund-backend.onrender.com/health)
+- **Soroban registry:** [View the MedicFund contract on Stellar Testnet](https://stellar.expert/explorer/testnet/contract/CCJFO5SBPLF56YKFDWWVWCQVW4TP5TV7KBTCEEDJ3CBTTOWSZVTTSZGF)
+
+The API is a Testnet prototype and currently stores requests in memory. Its contract integration is read-only.
+
 ## Responsibilities
 
 - Validate and create payment requests with opaque references.
