@@ -4,7 +4,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { z } from "zod";
-import { addRequest, getRequest, listRequests, markPaid } from "./store.js";
+import { addRequest, getRequest, getRequestByReference, listRequests, markPaid } from "./store.js";
 import { verifyPayment } from "./stellar.js";
 
 const app = express();
@@ -17,6 +17,11 @@ app.get("/health", (_req, res) => res.json({ ok: true, service: "medicarebackend
 app.get("/api/requests", (_req, res) => res.json({ requests: listRequests() }));
 app.get("/api/requests/:id", (req, res) => {
   const record = getRequest(req.params.id);
+  if (!record) return res.status(404).json({ error: "Request not found" });
+  return res.json({ request: record });
+});
+app.get("/api/requests/reference/:reference", (req, res) => {
+  const record = getRequestByReference(req.params.reference);
   if (!record) return res.status(404).json({ error: "Request not found" });
   return res.json({ request: record });
 });

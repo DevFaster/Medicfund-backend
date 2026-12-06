@@ -17,10 +17,11 @@ The service defaults to Stellar Testnet and listens on port 4000. Request record
 - `GET /health`
 - `GET /api/requests`
 - `GET /api/requests/:id`
+- `GET /api/requests/reference/:reference`
 - `POST /api/requests`
 - `POST /api/payments/verify`
 
-Verification checks transaction success, the exact text memo reference, destination, asset and amount using Horizon. Payment submission and wallet signing remain client-side. The API never receives a secret key.
+Verification checks transaction success, the exact text memo reference, destination, asset and amount using Horizon. The frontend builds and signs a Testnet payment with the user's browser wallet; the API receives only the transaction hash and request ID. The API never receives a secret key.
 
 ## Privacy
 

@@ -5,6 +5,7 @@ import type { PaymentRequest } from "./types.js";
 const records = new Map<string, PaymentRequest>();
 export const listRequests = () => [...records.values()].sort((a,b) => b.createdAt.localeCompare(a.createdAt));
 export const getRequest = (id: string) => records.get(id);
+export const getRequestByReference = (reference: string) => [...records.values()].find((request) => request.reference === reference);
 export function addRequest(request: PaymentRequest) { records.set(request.id, request); return request; }
 export function markPaid(id: string, transactionHash: string) {
   const record = records.get(id);

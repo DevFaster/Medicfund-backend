@@ -6,6 +6,12 @@ const network = process.env.STELLAR_NETWORK ?? "testnet";
 type HorizonTx = { hash: string; successful: boolean; memo: string | null; memo_type: string; ledger: number };
 type HorizonOperation = { type: string; to?: string; amount?: string; asset_type?: string; asset_code?: string; asset_issuer?: string };
 
+function amountUnits(value: string): bigint | null {
+  if (!/^\d+(?:\.\d{1,7})?$/.test(value)) return null;
+  const [whole, fraction = ""] = value.split(".");
+  return BigInt(whole) * 10_000_000n + BigInt(fraction.padEnd(7, "0"));
+}
+
 async function horizon<T>(path: string): Promise<T> {
   const response = await fetch(`${base}${path}`, { headers: { accept: "application/json" } });
   if (!response.ok) throw new Error(response.status === 404 ? "Transaction not found on the selected network" : `Horizon returned ${response.status}`);
@@ -20,7 +26,7 @@ export async function verifyPayment(request: PaymentRequest, hash: string) {
   if (tx.memo_type !== "text" || tx.memo !== request.reference) throw new Error("Payment reference does not match this request");
   const operations = await horizon<{ _embedded: { records: HorizonOperation[] } }>(`/transactions/${encodeURIComponent(hash)}/operations`);
   const found = operations._embedded.records.some(op => {
-    if (op.type !== "payment" || op.to !== request.destination || op.amount !== request.amount) return false;
+    if (op.type !== "payment" || op.to !== request.destination || amountUnits(op.amount ?? "") !== amountUnits(request.amount)) return false;
     if (request.assetCode === "XLM") return op.asset_type === "native";
     return op.asset_code === request.assetCode && op.asset_issuer === request.assetIssuer;
   });
