@@ -1,9 +1,9 @@
-import { Account, Address, Contract, Networks, SorobanRpc, TransactionBuilder, nativeToScVal, scValToNative } from "@stellar/stellar-sdk";
+import { Account, Address, Contract, Networks, TransactionBuilder, nativeToScVal, rpc, scValToNative } from "@stellar/stellar-sdk";
 
 const contractId = process.env.MEDICFUND_REGISTRY_CONTRACT_ID ?? "";
 const rpcUrl = process.env.STELLAR_SOROBAN_RPC_URL ?? "https://soroban-testnet.stellar.org";
 const sourceAddress = process.env.STELLAR_REGISTRY_SOURCE_ADDRESS ?? "";
-const rpc = new SorobanRpc.Server(rpcUrl);
+const rpcServer = new rpc.Server(rpcUrl);
 
 export function registryConfigured() {
   return Boolean(contractId && sourceAddress && process.env.STELLAR_NETWORK === "testnet");
@@ -19,13 +19,13 @@ function jsonSafe(value: unknown): unknown {
 
 async function read(method: "get_request" | "get_receipt", reference: string): Promise<unknown> {
   if (!registryConfigured()) throw new Error("Soroban registry is not configured");
-  const account = await rpc.getAccount(sourceAddress);
+  const account = await rpcServer.getAccount(sourceAddress);
   const operation = new Contract(contractId).call(method, nativeToScVal(reference, { type: "string" }));
-  const transaction = new TransactionBuilder(new Account(account.accountId(), account.sequence), {
+  const transaction = new TransactionBuilder(new Account(account.accountId(), account.sequenceNumber()), {
     fee: "100", networkPassphrase: Networks.TESTNET
   }).addOperation(operation).setTimeout(30).build();
-  const result = await rpc.simulateTransaction(transaction);
-  if (SorobanRpc.Api.isSimulationError(result)) throw new Error("Soroban registry read failed");
+  const result = await rpcServer.simulateTransaction(transaction);
+  if (rpc.Api.isSimulationError(result)) throw new Error("Soroban registry read failed");
   if (!result.result) return null;
   return jsonSafe(scValToNative(result.result.retval));
 }
