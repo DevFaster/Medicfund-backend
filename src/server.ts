@@ -6,6 +6,7 @@ import helmet from "helmet";
 import { z } from "zod";
 import { addRequest, getRequest, getRequestByReference, listRequests, markPaid } from "./store.js";
 import { verifyPayment } from "./stellar.js";
+import { getRegistryRecord, registryConfigured } from "./registry.js";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
@@ -24,6 +25,11 @@ app.get("/api/requests/reference/:reference", (req, res) => {
   const record = getRequestByReference(req.params.reference);
   if (!record) return res.status(404).json({ error: "Request not found" });
   return res.json({ request: record });
+});
+app.get("/api/registry/requests/:reference", async (req, res) => {
+  if (!registryConfigured()) return res.json({ configured: false, contractId: process.env.MEDICFUND_REGISTRY_CONTRACT_ID ?? "", network: "testnet", request: null, receipt: null });
+  try { return res.json(await getRegistryRecord(req.params.reference)); }
+  catch (error) { return res.status(502).json({ error: error instanceof Error ? error.message : "Could not read Soroban registry" }); }
 });
 
 const createSchema = z.object({
